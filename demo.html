@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch it answer — Covertrades demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1936195821068099');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1936195821068099&ev=PageView&noscript=1"/></noscript>
+<!-- Vibe Pixel Code -->
+<script>
+!function(v,i,b,e,c,o){if(!v[c]){var s=v[c]=function(){s.process?s.process.apply(s,arguments):s.queue.push(arguments)};s.queue=[],s.b=1*new Date;var t=i.createElement(b);t.async=!0,t.src=e;var n=i.getElementsByTagName(b)[0];n.parentNode.insertBefore(t,n)}}(window,document,"script","https://s.vibe.co/vbpx.js","vbpx");
+vbpx('init','AZgBF2');vbpx('event','page_view');
+</script>
+</head>
+<body>
+
+<div class="specbar">
+  <div class="wrap mono">
+    <span>Covertrades &nbsp;/&nbsp; AI phone receptionist for trades</span>
+    <span><b>$34.97/mo holiday rate</b> <s>$97/mo</s> &nbsp;·&nbsp; free 2-week pilot</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="index.html"><span>CT</span>Covertrades</a>
+    <p class="tag mono">Step 2 / 3 &nbsp;·&nbsp; The demo</p>
+  </div>
+</header>
+
+<main>
+  <section class="demo-stage">
+    <p class="demo-status" id="status" data-state="ringing">
+      <span class="pip"></span><span id="status-text">Connecting…</span>
+    </p>
+
+    <div class="phone" id="phone" data-call="ringing">
+      <p class="phone__label">Your customer</p>
+      <div class="orb" id="orb">CT</div>
+      <h2 id="trade-name">Plumbing</h2>
+      <p id="phone-text">The phone is ringing — Covertrades is picking up…</p>
+    </div>
+
+    <div style="margin-top: 8px;">
+      <button class="btn btn--ghost" id="skip-btn" type="button">Skip to the offer &rarr;</button>
+    </div>
+  </section>
+</main>
+
+<!-- gate overlay -->
+<div class="gate" id="gate" role="dialog" aria-modal="true">
+  <div class="gate__card">
+    <h3>That's the wow.</h3>
+    <p>The phone rang, a real call got answered, and the details were captured — with you nowhere near it. <b>Enter your number to see the rest.</b></p>
+    <form id="gate-form" novalidate>
+      <div class="f">
+        <label for="phone">Your phone number</label>
+        <input type="tel" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="(415) 555-0139" required>
+      </div>
+      <button class="btn btn--primary" type="submit" style="width:100%; justify-content:center;">Show me more &rarr;</button>
+      <p class="formstatus" id="formstatus" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+// ── config ────────────────────────────────────────────────────────────────────
+var API = 'https://trades-ai-receptionist.louisbohanreports.workers.dev';
+var RETELL_SDK_URL = 'https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.2/+esm';
+var WOW_MS = 18000;   // seconds into the call where we cut to the gate
+
+var TRADES = {
+  plumbing:  { label: 'Plumbing' },
+  hvac:      { label: 'HVAC' },
+  pool:      { label: 'Pool & Spa' },
+  gc:        { label: 'General Contractor' },
+  electrical:{ label: 'Electrical' }
+};
+
+var trade = new URLSearchParams(location.search).get('trade') || 'plumbing';
+if(!TRADES[trade]) trade = 'plumbing';
+var tradeName = TRADES[trade].label;
+
+var statusEl = document.getElementById('status');
+var statusText = document.getElementById('status-text');
+var phone = document.getElementById('phone');
+var phoneText = document.getElementById('phone-text');
+var tradeNameEl = document.getElementById('trade-name');
+var gate = document.getElementById('gate');
+var formstatus = document.getElementById('formstatus');
+var skipBtn = document.getElementById('skip-btn');
+
+tradeNameEl.textContent = tradeName;
+
+function setStatus(state, text){
+  statusEl.setAttribute('data-state', state);
+  statusText.textContent = text;
+  phone.setAttribute('data-call', state === 'talking' ? 'talking' : (state === 'ringing' ? 'ringing' : 'idle'));
+}
+
+var cutoffTimer = null;
+function openGate(){
+  if(gate.classList.contains('is-open')) return;
+  clearTimeout(cutoffTimer);
+  endCall();
+  gate.classList.add('is-open');
+  document.getElementById('phone').focus();
+}
+
+function endCall(){
+  try { if(window.retell) window.retell.stopCall(); } catch(e){}
+  setStatus('idle', 'Demo paused');
+}
+
+// ── pixel: demo started ──────────────────────────────────────────────────────
+if(window.fbq) fbq('trackCustom','DemoStarted',{trade:trade});
+if(window.vbpx) vbpx('event','demo_started',{trade:trade});
+
+// ── live demo (auto-connect) ─────────────────────────────────────────────────
+async function startLiveCall(){
+  setStatus('ringing', 'Calling ' + tradeName + '…');
+  var ctrl = new AbortController();
+  var bail = setTimeout(function(){ ctrl.abort(); }, 7000);
+  var res;
+  try {
+    res = await fetch(API + '/api/create-call', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ trade: trade }),
+      signal: ctrl.signal
+    });
+  } catch(err) {
+    return fallback('Demo backend unreachable from here — tap to see the offer.');
+  } finally { clearTimeout(bail); }
+
+  if(!res.ok) return fallback('Demo backend unavailable (' + res.status + ').');
+
+  var data = await res.json().catch(function(){ return null; });
+  if(!data || !data.access_token) return fallback('Demo backend unavailable.');
+
+  var mod;
+  try { mod = await import(RETELL_SDK_URL); } catch(e){ return fallback('Demo player failed to load.'); }
+  var RetellWebClient = mod.RetellWebClient || (mod.default && mod.default.RetellWebClient);
+  if(!RetellWebClient) return fallback('Demo player failed to load.');
+
+  window.retell = new RetellWebClient();
+
+  window.retell.on('call_started', function(){
+    setStatus('talking', 'Live — the ' + tradeName + ' agent is answering. Talk to it.');
+    phoneText.textContent = 'A real ' + tradeName + ' call, answered by AI. You are the customer.';
+    // the "wow moment" cutoff — mid-demo
+    cutoffTimer = setTimeout(openGate, WOW_MS);
+  });
+
+  window.retell.on('error', function(err){
+    console.warn('[covertrades] retell error', err);
+    fallback('Could not connect the live demo.');
+  });
+
+  window.retell.on('call_ended', function(){
+    setStatus('idle', 'Call ended.');
+  });
+
+  await window.retell.startCall({
+    accessToken: data.access_token,
+    transport: data.transport,
+    callId: data.call_id,
+    iceServers: data.ice_servers
+  });
+}
+
+function fallback(msg){
+  setStatus('idle', msg || 'Live demo unavailable.');
+  phoneText.textContent = 'The live demo needs your microphone. You can still see the offer.';
+  // still let them reach the gate/offer
+  setTimeout(openGate, 1500);
+}
+
+// ── gate → lead → offer ──────────────────────────────────────────────────────
+document.getElementById('gate-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var phoneVal = document.getElementById('phone').value.replace(/\D/g,'');
+  if(phoneVal.length < 7 || phoneVal.length > 15){
+    formstatus.textContent = 'Enter a valid phone number';
+    return;
+  }
+  formstatus.textContent = 'Sending…';
+  // lightweight lead — phone is the whole point of the gate
+  try {
+    var res = await fetch(API + '/api/pilot', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name: 'Web lead',
+        business_name: '(from demo gate)',
+        trade: trade,
+        business_phone: document.getElementById('phone').value,
+        callback_time: 'anytime',
+        source: 'gate',
+        trade_at_cta: trade
+      })
+    });
+    if(!res.ok) throw new Error('lead ' + res.status);
+    if(window.fbq) fbq('track','Lead',{trade:trade, source:'gate'});
+    if(window.vbpx) vbpx('event','lead',{trade:trade});
+    location.href = 'offer.html?trade=' + encodeURIComponent(trade) + '&phone=' + encodeURIComponent(document.getElementById('phone').value);
+  } catch(err){
+    console.warn('[covertrades] lead error', err);
+    formstatus.textContent = 'Could not save — please try again.';
+  }
+});
+
+skipBtn.addEventListener('click', openGate);
+
+// auto-play the demo on load
+startLiveCall();
+</script>
+</body>
+</html>

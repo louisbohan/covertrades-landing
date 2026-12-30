@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Covertrades — AI phone receptionist for trades</title>
+<meta name="description" content="Covertrades answers your calls in 2 rings, filters spam, books the job, and forwards the details. $34.97/mo holiday rate. Free 2-week pilot. No contract.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1936195821068099');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1936195821068099&ev=PageView&noscript=1"/></noscript>
+<!-- Vibe Pixel Code -->
+<script>
+!function(v,i,b,e,c,o){if(!v[c]){var s=v[c]=function(){s.process?s.process.apply(s,arguments):s.queue.push(arguments)};s.queue=[],s.b=1*new Date;var t=i.createElement(b);t.async=!0,t.src=e;var n=i.getElementsByTagName(b)[0];n.parentNode.insertBefore(t,n)}}(window,document,"script","https://s.vibe.co/vbpx.js","vbpx");
+vbpx('init','AZgBF2');vbpx('event','page_view');
+</script>
+</head>
+<body>
+
+<div class="specbar">
+  <div class="wrap mono">
+    <span>Covertrades &nbsp;/&nbsp; AI phone receptionist for trades</span>
+    <span><b>$34.97/mo holiday rate</b> <s>$97/mo</s> &nbsp;·&nbsp; free 2-week pilot &nbsp;·&nbsp; no contract</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="index.html"><span>CT</span>Covertrades</a>
+    <p class="tag">Answers in 2 rings. Filters spam. Books the job. Forwards the details.</p>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="wrap" style="max-width: 900px;">
+      <p class="eyebrow"><i>Step 1 / 3</i> The missed-call problem</p>
+
+      <h1>Stop losing jobs to <span class="mark"><span>missed calls.</span></span></h1>
+
+      <p class="deck">
+        Your phone rings while you're under a sink. Covertrades picks up on the second ring,
+        filters spam, captures the address and books the job — then texts you the ticket.
+      </p>
+
+      <p class="trade-head">Pick your trade — watch it answer a real call</p>
+
+      <div class="trade-grid" id="trade-grid">
+        <a class="trade-btn" href="demo.html?trade=plumbing" data-trade="plumbing">
+          Plumbing <span class="arrow">&rarr;</span>
+        </a>
+        <a class="trade-btn" href="demo.html?trade=hvac" data-trade="hvac">
+          HVAC <span class="arrow">&rarr;</span>
+        </a>
+        <a class="trade-btn" href="demo.html?trade=pool" data-trade="pool">
+          Pool &amp; Spa <span class="arrow">&rarr;</span>
+        </a>
+        <a class="trade-btn" href="demo.html?trade=gc" data-trade="gc">
+          General Contractor <span class="arrow">&rarr;</span>
+        </a>
+        <a class="trade-btn" href="demo.html?trade=electrical" data-trade="electrical">
+          Electrical <span class="arrow">&rarr;</span>
+        </a>
+      </div>
+
+      <p class="fine mono">Or ring the demo line: (650) 551-9933</p>
+    </div>
+  </section>
+</main>
+
+<script>
+var TRADE_LABEL = { plumbing:'Plumbing', hvac:'HVAC', pool:'Pool & Spa', gc:'General Contractor', electrical:'Electrical' };
+document.getElementById('trade-grid').addEventListener('click', function(e){
+  var btn = e.target.closest('[data-trade]');
+  if(!btn) return;
+  var trade = btn.getAttribute('data-trade');
+  if(window.fbq) fbq('trackCustom','TradeSelected',{trade:trade});
+  if(window.vbpx) vbpx('event','trade_selected',{trade:trade});
+});
+</script>
+</body>
+</html>
